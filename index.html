@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Weekly To-Do | Stelic</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: Stelic brand, owner's-side and calm; a working tool for the analytics team.
+IDEA: the weekly look-ahead board from a project controls trailer, set in Stelic's navy, cyan and off-white.
+PICTURE: the week itself as white day cards on off-white, quick-add bar above.
+COLOUR and TYPE: navy #0b204b anchor, cyan #009be3 single accent, off-white ground; Poppins, light headline.
+LAYOUT: navy brand bar, eyebrow with cyan underline, title and week switcher, progress, add card, day columns.
+*/
+:root{color-scheme:light dark;
+--navy:#0b204b;--cyan:#009be3;--cyan-deep:#0079b4;--cyan-bright:#32a5de;
+--bg:light-dark(#f4f5f5,#0b1220);--card:light-dark(#ffffff,#111b30);--ink:light-dark(#0b1220,#eef2f8);
+--head:light-dark(#0b204b,#ffffff);--mute:light-dark(#6b7280,#aeb8c9);--line:light-dark(#e3e6ea,#1d2c4d);--line2:light-dark(#cfd4da,#2a3b5f);
+--plane:light-dark(#e2f4fc,#13304f);--red:light-dark(#c33b3b,#ff7a7a);--redbg:light-dark(#f9e7e7,#3a1d22);--ok:light-dark(#1f8a4c,#5fd38f);
+--shadow:0 6px 18px rgba(11,18,32,.10);--shadow-sm:0 1px 2px rgba(11,18,32,.06)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Poppins,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+.brand{background:var(--navy);color:#fff}
+.brand .in{max-width:1240px;margin:0 auto;padding:14px max(4vw,14px);display:flex;align-items:center;justify-content:space-between;gap:12px}
+.logo{height:22px;width:auto;color:#fff;display:block}
+.brand span{font-size:13px;font-weight:600;letter-spacing:.06em;color:#aeb8c9}
+.wrap{max-width:1240px;margin:0 auto;padding:clamp(20px,3vw,36px) max(4vw,14px)}
+.eyebrow{display:inline-block;font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--head);padding-bottom:6px;border-bottom:3px solid var(--cyan);margin-bottom:12px}
+.top{display:flex;flex-wrap:wrap;gap:12px;align-items:end;justify-content:space-between}
+h1{font-size:clamp(32px,4.2vw,48px);line-height:1.1;margin:0;font-weight:300;color:var(--head);letter-spacing:-.01em}
+.wk{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.wk b{font-size:16px;font-weight:500;margin:0 6px;white-space:nowrap;color:var(--head)}
+button{font:inherit;font-size:14px;font-weight:600;text-transform:uppercase;letter-spacing:.03em;min-height:44px;padding:0 20px;border:1.5px solid var(--cyan);background:transparent;color:var(--cyan);cursor:pointer;border-radius:999px;transition:background .25s,color .25s,border-color .25s}
+button:hover{background:var(--cyan);color:#fff}
+button.pri{background:var(--cyan);color:#fff}button.pri:hover{background:var(--cyan-deep);border-color:var(--cyan-deep)}
+button.lnk{border:0;min-height:32px;padding:0 6px;background:none;text-transform:none;letter-spacing:0;font-weight:500;font-size:14px;color:var(--cyan);text-decoration:underline}
+button.lnk:hover{background:none;color:var(--cyan-deep)}
+:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(0,155,227,.35)}
+.prog{display:flex;align-items:center;gap:14px;margin:20px 0 6px;font-size:15px}
+.prog .bar{flex:1;height:8px;background:var(--line);border-radius:999px;overflow:hidden}.prog .bar i{display:block;height:100%;background:var(--cyan);border-radius:999px;transition:width .3s}
+.prog b{white-space:nowrap;font-weight:600;color:var(--head)}
+.card{background:var(--card);border-radius:10px;box-shadow:var(--shadow);padding:16px 18px;margin:14px 0}
+.add{display:grid;grid-template-columns:minmax(0,1fr) 170px auto;gap:8px;margin:0 0 10px}
+input,select,textarea{font:inherit;font-size:16px;min-height:44px;padding:8px 12px;border:1px solid var(--line2);background:var(--card);color:var(--ink);border-radius:6px;width:100%}
+input:focus,select:focus,textarea:focus{border-color:var(--cyan)}
+.more{display:grid;align-items:start;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:6px}
+.more label,dialog label{font-size:12px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--head);display:grid;gap:4px}
+.more label input,.more label textarea,dialog label input,dialog label select,dialog label textarea{font-weight:400;text-transform:none;letter-spacing:0}
+.flags{display:flex;gap:18px;flex-wrap:wrap;align-items:center;font-size:15px;margin:4px 0 0}
+.flags label{display:flex;gap:6px;align-items:center;cursor:pointer;min-height:36px;text-transform:none;letter-spacing:0;font-weight:500;font-size:15px;color:var(--ink)}
+.flags input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:var(--cyan)}
+.carry{background:var(--redbg);border-radius:10px;padding:12px 16px;margin:14px 0}
+.carry h2{font-size:15px;font-weight:600;margin:2px 0;color:var(--red)}
+.days{display:grid;grid-template-columns:repeat(5,minmax(0,1fr)) minmax(0,1.1fr);gap:12px;margin-top:14px}
+.day{background:var(--card);border-radius:10px;box-shadow:var(--shadow-sm);border-top:3px solid var(--navy);padding:10px 10px 12px;min-height:220px}
+:root[data-theme=dark] .day,.day{border-top-color:light-dark(#0b204b,#32a5de)}
+.day.today{border-top-color:var(--cyan);box-shadow:var(--shadow)}
+.day h2{font-size:15px;font-weight:600;margin:0;display:flex;justify-content:space-between;gap:6px;color:var(--head)}
+.day h2 span{color:var(--mute);font-weight:400;font-size:13px;white-space:nowrap}
+.day.today h2 span::after{content:"Today";background:var(--cyan);color:#fff;padding:1px 8px;border-radius:999px;margin-left:6px;font-weight:600;font-size:12px}
+ul{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
+li{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:7px 8px;display:grid;grid-template-columns:28px minmax(0,1fr);gap:2px 6px;align-items:start}
+li.hi{border-left:4px solid var(--red)}
+li input[type=checkbox]{width:20px;height:20px;min-height:0;margin:3px 0 0;accent-color:var(--cyan);cursor:pointer}
+li .t,.t{font-size:14px;font-weight:500;overflow-wrap:anywhere;cursor:pointer;color:var(--ink)}
+li.done .t,tr.done .t{text-decoration:line-through;color:var(--mute)}
+li .m{grid-column:2;font-size:13px;color:var(--mute);display:flex;flex-wrap:wrap;gap:2px 10px}
+li .m b{color:var(--head);font-weight:500}
+.empty{color:var(--mute);font-size:14px;padding:8px 2px}
+.foot{margin-top:26px}
+summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center;color:var(--head)}
+textarea.code{min-height:140px;font-family:"IBM Plex Mono",ui-monospace,Consolas,monospace;font-size:13px}
+.note{font-size:14px;color:var(--mute)}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+dialog{border:0;background:var(--card);color:var(--ink);padding:22px;width:min(560px,94vw);border-radius:10px;box-shadow:0 18px 44px rgba(11,18,32,.16)}
+dialog::backdrop{background:rgb(11 32 75 / .45)}
+dialog form{display:grid;gap:12px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:6px 6px 6px 16px;display:none;gap:10px;align-items:center;z-index:9;border-radius:999px;box-shadow:var(--shadow)}
+.toast button{border-color:#fff;color:#fff;min-height:36px}
+.hide{display:none!important}
+.filebar{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;font-size:14px;color:var(--mute);background:var(--card);border-radius:999px;padding:4px 8px 4px 14px;box-shadow:var(--shadow-sm);margin:0 0 18px;width:fit-content;max-width:100%}
+.filebar .dot{width:10px;height:10px;border-radius:50%;background:var(--line2);flex:none}
+.filebar.on .dot{background:var(--ok)}.filebar.warn .dot{background:#c8881a}.filebar.err .dot{background:var(--red)}
+.filebar.on #fTxt{color:var(--ink)}.filebar .btns{gap:0}
+.sh{font-size:18px;font-weight:500;color:var(--head);margin:0 0 6px}.cnt{color:var(--mute);font-weight:400;font-size:15px}
+.urow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:6px 16px;padding:12px 0;border-bottom:1px solid var(--line);align-items:start}
+.urow .meta{font-size:13px;color:var(--mute);display:flex;flex-wrap:wrap;gap:2px 12px}.urow .meta b{color:var(--head);font-weight:500}
+.ubtn{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+textarea.plan{min-height:60px;font-size:14px;resize:vertical}
+.wkt{margin:18px 0 0;padding-bottom:6px;border-bottom:2px solid var(--cyan);font-weight:600;color:var(--head);font-size:15px}.wkt span{color:var(--mute);font-weight:400;font-size:13px;margin-left:8px}
+.seg{display:flex}.seg button{min-height:38px;border-radius:0;padding:0 16px}.seg button:first-child{border-radius:999px 0 0 999px}.seg button:last-child{border-radius:0 999px 999px 0}.seg button+button{border-left:0}.seg button[aria-pressed=true]{background:var(--cyan);color:#fff}
+.lcard{background:var(--card);border-radius:10px;box-shadow:var(--shadow);padding:6px 14px 10px;margin-top:10px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{text-align:left;font-size:12px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--head);border-bottom:2px solid var(--cyan);padding:10px 8px;white-space:nowrap}
+td{border-bottom:1px solid var(--line);padding:9px 8px;vertical-align:top}
+td input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:var(--cyan);cursor:pointer}
+tr.hi td:first-child{box-shadow:inset 4px 0 var(--red)}
+td.nw{white-space:nowrap}
+.wkh td{background:var(--bg);font-weight:600;font-size:13px;color:var(--head)}
+@media(max-width:1000px){.days{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){.urow{grid-template-columns:1fr}.prog{flex-wrap:wrap}table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--mute)}.stack td:empty{display:none}.wkh td{padding-inline-start:0}.wkh td::before{display:none}.days{grid-template-columns:1fr}.day{min-height:0}.add{grid-template-columns:1fr 1fr}.add input{grid-column:1/-1}.more,.two{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.prog .bar i,button{transition:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="brand"><div class="in"><svg class="logo" viewBox="0 0 706 157" role="img" aria-label="Stelic" xmlns="http://www.w3.org/2000/svg"><g fill="currentColor" fill-rule="evenodd" transform="matrix(.1,0,0,-.1,0,215.2)">
+<path d="M6540.39 587.25C6401.050 587.25 6273.74 621.77 6158.49 690.801 6043.21 759.82 5952.37 854.23 5885.98 974.039 5819.54 1093.86 5786.34 1226.05 5786.34 1370.63 5786.34 1513.89 5819.54 1645.11 5885.98 1764.25 5952.37 1883.43 6043.21 1977.84 6158.49 2047.52 6273.74 2117.2 6401.05 2152.04 6540.39 2152.04 6639.37 2152.04 6725 2139 6797.28 2112.96 6869.57 2086.91 6942.830 2043.95 7017.06 1984.02 7032.68 1972.3 7043.1 1960.26 7048.32 1947.89 7053.52 1935.52 7056.12 1920.87 7056.12 1903.94 7056.12 1877.89 7046.68 1856.41 7027.81 1839.47 7008.92 1822.54 6987.11 1814.07 6962.35 1814.070 6937.62 1814.07 6914.82 1822.54 6893.98 1839.47 6840.6 1885.04 6788.5 1917.94 6737.71 1938.13 6686.9 1958.3 6621.15 1968.41 6540.39 1968.41 6438.8 1968.41 6345.38 1941.71 6260.06 1888.32 6174.76 1834.9 6107.03 1762.32 6056.89 1670.48 6006.76 1578.68 5981.68 1478.73 5981.68 1370.63 5981.68 1261.21 6006.76 1160.94 6056.89 1069.78 6107.03 978.621 6174.76 906.332 6260.06 852.941 6345.38 799.551 6438.8 772.852 6540.39 772.852 6665.43 772.852 6785.24 815.809 6899.84 901.789 6921.97 917.398 6943.48 925.23 6964.32 925.23 6989.04 925.23 7009.56 916.441 7025.85 898.859 7042.12 881.27 7050.26 858.16 7050.26 829.488 7050.26 802.148 7039.85 778.039 7019.02 757.211 6878.37 643.922 6718.82 587.25 6540.39 587.25"/>
+<path d="M5364.36 606.801C5335.72 606.801 5311.61 616.551 5292.1 636.102 5272.56 655.641 5262.79 679.73 5262.79 708.391V2030.91C5262.79 2060.86 5272.56 2085.29 5292.1 2104.17 5311.61 2123.06 5335.72 2132.5 5364.36 2132.5 5394.34 2132.5 5418.74 2123.06 5437.62 2104.17 5456.51 2085.29 5465.95 2060.86 5465.95 2030.91V708.391C5465.95 679.73 5456.51 655.641 5437.62 636.102 5418.74 616.551 5394.34 606.801 5364.36 606.801"/>
+<path d="M4108.26 606.801C4079.61 606.801 4055.85 616.551 4036.95 636.102 4018.08 655.641 4008.64 679.73 4008.64 708.391V2030.91C4008.64 2059.56 4018.4 2083.65 4037.94 2103.2 4057.46 2122.73 4080.9 2132.5 4108.26 2132.5 4136.9 2132.5 4161.02 2122.73 4180.53 2103.2 4200.08 2083.65 4209.83 2059.56 4209.83 2030.91V809.949H4917.02C4945.68 809.949 4969.77 800.199 4989.31 780.66 5008.83 761.129 5018.61 737.02 5018.61 708.391 5018.61 679.73 5008.83 655.641 4989.31 636.102 4969.77 616.551 4945.68 606.801 4917.02 606.801H4108.26"/>
+<path d="M2641.17 1282.3V1471.23L3404.98 1470.26C3433.64 1470.26 3457.4 1461.47 3476.3 1443.88 3495.17 1426.3 3504.63 1403.83 3504.63 1376.49 3504.63 1349.13 3495.17 1326.67 3476.3 1309.09 3457.4 1291.51 3433.64 1282.72 3404.98 1282.72L2641.17 1282.3"/>
+<path d="M2742.73 606.801C2714.1 606.801 2689.99 616.551 2670.47 636.102 2650.93 655.641 2641.17 679.73 2641.17 708.391V792.391L3625.74 794.332C3655.69 794.332 3679.78 785.859 3698.03 768.93 3716.26 752.012 3725.37 729.871 3725.37 702.52 3725.37 673.871 3716.26 650.75 3698.03 633.172 3679.78 615.59 3655.69 606.801 3625.74 606.801H2742.73"/>
+<path d="M2322.74 2132.5H3578.78C3622.85 2132.5 3658.3 2123.71 3685.16 2106.13 3711.96 2088.54 3725.37 2065.43 3725.37 2036.77 3725.37 2009.43 3711.96 1987.28 3685.16 1970.37 3658.3 1953.43 3622.85 1944.96 3578.78 1944.96H2324.01 2322.74 2130.31 1902.72V708.391C1902.72 679.73 1892.96 655.641 1873.41 636.102 1853.9 616.551 1829.8 606.801 1801.15 606.801 1772.49 606.801 1748.4 616.551 1728.86 636.102 1709.32 655.641 1699.56 679.73 1699.56 708.391V1944.96H1277.6C1250.26 1944.96 1227.79 1953.75 1210.2 1971.34 1192.62 1988.92 1183.83 2011.39 1183.83 2038.73 1183.83 2066.07 1192.62 2088.54 1210.2 2106.13 1227.79 2123.71 1250.26 2132.5 1277.6 2132.5H2277.77 2279.73 2322.74"/>
+<path d="M568.477 587.25C442.148 587.25 327.223 615.91 223.672 673.219 120.141 730.512 48.8477 805.41 9.76172 897.859 3.25781 913.512 0 926.52 0 936.949 0 956.469 7.15234 973.719 21.4844 988.699 35.8086 1003.69 55.3555 1013.78 80.0859 1019 84.0117 1020.28 90.5156 1020.93 99.6289 1020.93 120.465 1020.93 140.332 1014.75 159.203 1002.38 178.102 990.012 192.109 973.398 201.219 952.57 224.664 901.789 270.902 858.801 339.91 823.629 408.945 788.469 485.133 770.891 568.477 770.891 666.141 770.891 748.855 793.359 816.578 838.289 884.297 883.211 918.168 944.75 918.168 1022.9 918.168 1097.12 889.512 1160.62 832.195 1213.36 774.906 1266.11 687.645 1298.34 570.434 1310.06 408.945 1325.68 281.953 1372.91 189.504 1451.68 97.0273 1530.48 50.7852 1629.14 50.7852 1747.66 50.7852 1831 74.5508 1902.97 122.105 1963.51 169.633 2024.08 234.746 2070.32 317.441 2102.23 400.156 2134.11 492.934 2150.08 595.816 2150.08 707.836 2150.08 802.25 2127.28 879.082 2081.71 955.918 2036.13 1021.05 1971.01 1074.44 1886.36 1090.06 1861.6 1097.89 1838.16 1097.89 1816.03 1097.89 1787.38 1084.85 1763.93 1058.82 1745.71 1044.49 1736.59 1027.56 1732.02 1008.01 1732.02 988.496 1732.02 970.242 1736.91 953.328 1746.67 936.395 1756.46 923.359 1769.79 914.242 1786.73 879.082 1845.34 835.125 1889.93 782.383 1920.55 729.637 1951.14 662.891 1966.44 582.156 1966.44 483.172 1966.44 403.086 1947.25 341.875 1908.83 280.664 1870.39 250.043 1814.71 250.043 1741.8 250.043 1674.06 277.406 1617.42 332.090 1571.82 386.797 1526.26 484.469 1496.3 625.117 1481.98 781.418 1466.34 902.523 1419.13 988.496 1340.34 1074.44 1261.56 1117.43 1157.69 1117.43 1028.75 1117.43 934.98 1092.02 854.582 1041.24 787.5 990.434 720.43 923.035 670.289 839.027 637.070 755.043 603.871 664.848 587.25 568.477 587.25"/>
+</g></svg><span>ANALYTICS TEAM</span></div></header>
+<div class="wrap">
+  <div class="filebar" id="fileBar"><span class="dot" id="fDot"></span><span id="fTxt">Saving in this browser only</span><span class="btns"><button class="lnk" id="fLink">Link data.json</button><button class="lnk hide" id="fRe">Reconnect data.json</button><button class="lnk" id="fNew">Create new data.json</button><button class="lnk" id="fDl">Download data.json</button></span></div>
+  <div class="eyebrow">Weekly tasks</div>
+  <div class="top">
+    <h1>Weekly to-do</h1>
+    <div class="wk"><button id="prev" aria-label="Previous week">Previous</button><b id="wkLbl"></b><button id="next" aria-label="Next week">Next</button><button id="now" class="lnk">This week</button></div>
+  </div>
+  <div class="prog"><b id="pTxt"></b><div class="bar"><i id="pBar"></i></div><div class="seg" role="group" aria-label="View"><button id="vB" aria-pressed="true">Board</button><button id="vL" aria-pressed="false">List</button><button id="vU" aria-pressed="false">Upcoming</button></div></div>
+
+  <div class="card" id="addCard">
+  <div class="add" id="add">
+    <input id="aT" placeholder="Add a task, then press Enter" aria-label="New task" autocomplete="off">
+    <select id="aD" aria-label="Day"></select>
+    <button class="pri" type="button" id="addGo">Add</button>
+  </div>
+  <div class="more">
+    <label>Stakeholder<input id="aS" placeholder="Who needs the update"></label>
+    <label>Update due<input id="aU" type="date"></label>
+    <label>Notes<input id="aN"></label>
+  </div>
+  <div class="flags"><label style="gap:8px">Repeat<select id="aR" style="width:auto;min-height:40px"><option value="">Does not repeat</option><option value="weekly">Every week</option><option value="semimonthly">Twice a month</option><option value="monthly">Every month</option><option value="bimonthly">Every 2 months (bi-monthly)</option></select></label><label><input type="checkbox" id="aH"> High priority</label></div>
+  </div>
+
+  <div class="carry hide" id="carry"><h2 id="cH"></h2><ul id="cL"></ul></div>
+  <div class="days" id="days"></div>
+  <div id="up" class="hide">
+    <div class="card">
+      <h2 class="sh">Add an expected task</h2>
+      <p class="note" style="margin:0 0 10px">For work you know is coming but have not scheduled yet. Write down how you plan to proceed, then schedule it when it is ready.</p>
+      <div class="add" style="grid-template-columns:minmax(0,1fr) 180px auto"><input id="pT" placeholder="Expected task" aria-label="Expected task" autocomplete="off"><input id="pE" type="date" aria-label="Expected by"><button class="pri" type="button" id="pGo">Add</button></div>
+      <div class="more" style="grid-template-columns:minmax(0,1fr) minmax(0,2fr)"><label>Stakeholder<input id="pS"></label><label>Plan: how to proceed<textarea id="pP" rows="2" placeholder="Inputs needed, first steps, who to check with"></textarea></label></div>
+    </div>
+    <div class="card"><h2 class="sh">Expected, not yet scheduled <span class="cnt" id="pCnt"></span></h2><div id="pL"></div></div>
+    <div class="card">
+      <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between"><h2 class="sh" style="margin:0">Coming up</h2>
+      <label class="flags" style="margin:0"><span style="font-size:14px">Look ahead</span><select id="hz" style="width:auto;min-height:40px"><option value="2">2 weeks</option><option value="4" selected>4 weeks</option><option value="8">8 weeks</option><option value="13">3 months</option></select></label></div>
+      <p class="note" style="margin:6px 0 0">Repeating tasks and anything already added to future weeks. Type a plan next to each one; it carries onto the task when its week arrives.</p>
+      <div id="uL"></div>
+    </div>
+  </div>
+  <div id="list" class="hide">
+    <div class="flags" style="margin-top:14px"><label style="gap:8px">Show<select id="lf" style="width:auto;min-height:40px"><option value="week">This week</option><option value="open">All open tasks</option><option value="all">Everything</option></select></label></div>
+    <div class="lcard scroll"><table class="stack"><thead><tr><th style="width:44px">Done</th><th>Task</th><th>Due</th><th>Stakeholder</th><th>Update due</th><th>Repeats</th><th>Notes</th><th>Plan</th></tr></thead><tbody id="lRows"></tbody></table></div>
+  </div>
+
+  <details class="foot card"><summary>Repeating tasks and data</summary>
+    <h3 style="font-size:16px;margin:6px 0">Repeating tasks</h3><ul id="rL"></ul>
+    <p class="note">Link a data.json file (bar at the top) and every change saves to that file automatically. The browser also keeps a copy. You can still copy or paste the JSON here.</p>
+    <textarea class="code" id="json" aria-label="To-do data as JSON"></textarea>
+    <div class="btns" style="margin-top:8px"><button id="copy">Copy JSON</button><button id="load">Load pasted JSON</button></div>
+    <p class="note" id="msg" aria-live="polite"></p>
+  </details>
+</div>
+
+<dialog id="dlg"><form id="ef">
+  <label>Task<input name="title" required></label>
+  <div class="two"><label>Day<select name="day" id="eD"></select></label><label>Update due<input type="date" name="upd"></label></div>
+  <label>Stakeholder<input name="who"></label>
+  <label>Notes<textarea name="notes" rows="2"></textarea></label>
+  <label>Plan: how to proceed<textarea name="plan" rows="2"></textarea></label>
+  <div class="flags"><label><input type="checkbox" name="hi"> High priority</label><label id="eRl" style="gap:8px">Repeat<select name="rep" style="width:auto;min-height:40px"><option value="">Does not repeat</option><option value="weekly">Every week</option><option value="semimonthly">Twice a month</option><option value="monthly">Every month</option><option value="bimonthly">Every 2 months (bi-monthly)</option></select></label></div>
+  <div class="btns" style="justify-content:space-between"><button type="button" id="eDel">Delete</button><span class="btns"><button type="button" id="eX">Cancel</button><button class="pri" type="button" id="eSave">Save</button></span></div>
+</form></dialog>
+
+<div class="toast" id="toast"><span id="toastT"></span><button id="undo">Undo</button></div>
+
+<script>
+{
+const KEY='stelic-weekly-todo-v1';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let db={items:[],reps:[],pipe:[],plans:{}};
+try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&Array.isArray(d.items))db={items:d.items,reps:d.reps||[],pipe:d.pipe||[],plans:d.plans||{}}}catch(e){}
+let fh=null,wTimer=null;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){};if(fh){clearTimeout(wTimer);wTimer=setTimeout(writeFile,300)}};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+
+const DAY=864e5,today=(()=>{const d=new Date();d.setHours(0,0,0,0);return d})();
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const pd=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const mon=d=>add(d,-((d.getDay()+6)%7));
+const md=d=>d.toLocaleDateString('en-US',{month:'short',day:'numeric'});
+const NAMES=['Monday','Tuesday','Wednesday','Thursday','Friday','Anytime'];
+const THIS=iso(mon(today));
+let wk=THIS;
+
+const opts=NAMES.map((n,i)=>`<option value="${i}">${n}</option>`).join('');
+$('aD').innerHTML=opts;$('eD').innerHTML=opts;
+{const t=(today.getDay()+6)%7;$('aD').value=t<5?t:5}
+
+const FREQ={weekly:'Weekly',semimonthly:'Twice a month',monthly:'Monthly',bimonthly:'Every 2 months'};
+const anchorOf=(w,day)=>iso(add(pd(w),day<5?day:0));
+function hit(r,w){
+  const f=r.freq||'weekly';if(f==='weekly')return r.day;
+  const s=pd(w),a=pd(r.anchor||r.from),dom=a.getDate(),step=f==='bimonthly'?2:1;
+  const T=f==='semimonthly'?[dom,dom<=15?dom+15:dom-15]:[dom];
+  for(let k=0;k<7;k++){const d=add(s,k),last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();
+    const mdf=(d.getFullYear()-a.getFullYear())*12+d.getMonth()-a.getMonth();
+    if(mdf>=0&&mdf%step===0&&T.some(t=>Math.min(t,last)===d.getDate())&&d>=a)return +r.day===5?5:Math.min(k,4)}
+  return null}
+function ensure(w){
+  let ch=false;
+  db.reps.forEach(r=>{if(w<r.from||(r.skip||[]).includes(w)||db.items.some(i=>i.rep===r.id&&i.week===w))return;const day=hit(r,w);if(day===null)return;
+    db.items.push({id:uid(),week:w,day,title:r.title,who:r.who||'',notes:r.notes||'',plan:db.plans[r.id+'|'+w]||'',hi:!!r.hi,upd:'',done:false,rep:r.id});delete db.plans[r.id+'|'+w];ch=true});
+  if(ch)save();
+}
+const repOf=i=>i.rep&&db.reps.find(r=>r.id===i.rep);
+const freqLbl=i=>{const r=repOf(i);return r?FREQ[r.freq||'weekly']:''};
+function li(i,showWk){
+  const late=i.upd&&!i.done&&i.upd<iso(today);
+  return `<li class="${i.done?'done':''}${i.hi?' hi':''}"><input type="checkbox" data-c="${esc(i.id)}" ${i.done?'checked':''} aria-label="Done: ${esc(i.title)}">
+   <span class="t" data-e="${esc(i.id)}" tabindex="0" role="button">${esc(i.title)}</span>
+   ${(i.who||i.upd||i.notes||i.rep||i.plan||showWk)?`<span class="m">${showWk?`<span>From ${esc(md(pd(i.week)))} week, ${esc(NAMES[i.day])}</span>`:''}${i.who?`<span>For <b>${esc(i.who)}</b></span>`:''}${i.upd?`<span style="${late?'color:var(--red)':''}">Update ${esc(md(pd(i.upd)))}${late?' (late)':''}</span>`:''}${freqLbl(i)?`<span>${esc(freqLbl(i))}</span>`:''}${i.notes?`<span>${esc(i.notes)}</span>`:''}${i.plan?`<span>Plan: ${esc(i.plan)}</span>`:''}</span>`:''}</li>`}
+const sortI=(a,b)=>a.done-b.done||b.hi-a.hi||(a.upd||'9').localeCompare(b.upd||'9');
+
+function render(){
+  if(wk>=THIS)ensure(wk);
+  const s=pd(wk),its=db.items.filter(i=>i.week===wk);
+  $('wkLbl').textContent=md(s)+' to '+md(add(s,4))+', '+s.getFullYear();
+  $('now').classList.toggle('hide',wk===THIS);
+  const d=its.filter(i=>i.done).length;
+  $('pTxt').textContent=its.length?d+' of '+its.length+' done':'No tasks this week';
+  $('pBar').style.width=(its.length?d/its.length*100:0)+'%';
+  const ti=wk===THIS?(today.getDay()+6)%7:-1;
+  $('days').innerHTML=NAMES.map((n,k)=>{const L=its.filter(i=>+i.day===k).sort(sortI);
+    return `<section class="day${k===ti?' today':''}"><h2>${n}<span>${k<5?esc(md(add(s,k))):''}</span></h2>${L.length?`<ul>${L.map(i=>li(i)).join('')}</ul>`:'<div class="empty">Nothing planned</div>'}</section>`}).join('');
+  const C=wk===THIS?db.items.filter(i=>i.week<THIS&&!i.done).sort((a,b)=>a.week.localeCompare(b.week)||a.day-b.day):[];
+  $('carry').classList.toggle('hide',!C.length||view!=='board');
+  $('cH').textContent='Unfinished from earlier weeks ('+C.length+')';
+  $('cL').innerHTML=C.map(i=>li(i,true).replace('</li>',`<button class="lnk" style="grid-column:2;justify-self:start" data-mv="${esc(i.id)}">Move to this week</button></li>`)).join('');
+  $('rL').innerHTML=db.reps.length?db.reps.map(r=>`<li style="grid-template-columns:minmax(0,1fr) auto"><span>${esc(r.title)} <span class="note">(${esc(FREQ[r.freq||'weekly'])}, ${esc(r.freq&&r.freq!=='weekly'?'from '+md(pd(r.anchor||r.from)):NAMES[r.day])}${r.who?', for '+esc(r.who):''})</span></span><button class="lnk" data-sr="${esc(r.id)}">Stop repeating</button></li>`).join(''):'<div class="empty">None yet. Pick a Repeat option when adding a task.</div>';
+  renderList();renderUp();
+  $('json').value=JSON.stringify(db,null,2);
+}
+let view='board';try{view=localStorage.getItem(KEY+'-view')||'board'}catch(e){}
+function setView(v){view=v;try{localStorage.setItem(KEY+'-view',v)}catch(e){}
+  $('days').classList.toggle('hide',v!=='board');$('carry').classList.toggle('hide',v!=='board'||!$('cL').children.length);$('list').classList.toggle('hide',v!=='list');$('up').classList.toggle('hide',v!=='up');$('addCard').classList.toggle('hide',v==='up');
+  $('vB').setAttribute('aria-pressed',v==='board');$('vL').setAttribute('aria-pressed',v==='list');$('vU').setAttribute('aria-pressed',v==='up')}
+$('vB').onclick=()=>setView('board');$('vL').onclick=()=>setView('list');$('vU').onclick=()=>setView('up');
+$('hz').onchange=()=>renderUp();
+function renderUp(){
+  const pl=db.pipe.slice().sort((a,b)=>(a.exp||'9').localeCompare(b.exp||'9'));
+  $('pCnt').textContent=pl.length?'('+pl.length+')':'';
+  $('pL').innerHTML=pl.length?pl.map(p=>{const late=p.exp&&p.exp<iso(today);return `<div class="urow">
+    <div><div class="t" style="cursor:default">${esc(p.title)}</div><div class="meta">${p.exp?`<span style="${late?'color:var(--red)':''}">Expected ${esc(md(pd(p.exp)))}${late?' (past due)':''}</span>`:'<span>No date yet</span>'}${p.who?`<span>For <b>${esc(p.who)}</b></span>`:''}</div>
+    <div class="ubtn"><button class="lnk" data-sch="${esc(p.id)}">Schedule into ${p.exp&&p.exp>iso(today)?'its week':'this week'}</button><button class="lnk" data-rmp="${esc(p.id)}">Remove</button></div></div>
+    <textarea class="plan" rows="2" data-pp="${esc(p.id)}" placeholder="How to proceed" aria-label="Plan for ${esc(p.title)}">${esc(p.plan)}</textarea></div>`}).join(''):'<div class="empty">Nothing here yet.</div>';
+  const n=+$('hz').value,start=iso(add(pd(THIS),7));let h='';
+  for(let k=1;k<=n;k++){const w=iso(add(pd(THIS),7*k)),rows=[];
+    db.items.filter(i=>i.week===w).forEach(i=>rows.push({day:+i.day,title:i.title,who:i.who,lbl:freqLbl(i)||'One time',plan:i.plan||'',key:'i:'+i.id,done:i.done}));
+    db.reps.forEach(r=>{if(w<r.from||(r.skip||[]).includes(w)||db.items.some(i=>i.rep===r.id&&i.week===w))return;const d=hit(r,w);if(d===null)return;
+      rows.push({day:d,title:r.title,who:r.who,lbl:FREQ[r.freq||'weekly'],plan:db.plans[r.id+'|'+w]||'',key:'r:'+r.id+'|'+w})});
+    if(!rows.length)continue;rows.sort((a,b)=>a.day-b.day||a.title.localeCompare(b.title));
+    h+=`<div class="wkt">Week of ${esc(md(pd(w)))} <span>${rows.length} task${rows.length>1?'s':''}</span></div>`+rows.map(r=>{const dd=r.day<5?add(pd(w),r.day):null;return `<div class="urow">
+      <div><div class="t" style="cursor:default${r.done?';text-decoration:line-through;color:var(--mute)':''}">${esc(r.title)}</div><div class="meta"><span>${esc(NAMES[r.day])}${dd?', '+esc(md(dd)):''}</span><span>${esc(r.lbl)}</span>${r.who?`<span>For <b>${esc(r.who)}</b></span>`:''}</div></div>
+      <textarea class="plan" rows="2" data-up="${esc(r.key)}" placeholder="How to proceed" aria-label="Plan for ${esc(r.title)}">${esc(r.plan)}</textarea></div>`}).join('')}
+  $('uL').innerHTML=h||`<div class="empty">Nothing expected in the next ${n} weeks. Repeating tasks and tasks added to future weeks show here.</div>`;
+}
+function addPipe(){const t=$('pT').value.trim();if(!t){$('pT').focus();return}
+  db.pipe.push({id:uid(),title:t,exp:$('pE').value,who:$('pS').value.trim(),plan:$('pP').value.trim()});save();['pT','pE','pS','pP'].forEach(id=>$(id).value='');render();$('pT').focus()}
+$('pGo').onclick=addPipe;
+for(const id of['pT','pE','pS'])$(id).addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addPipe()}});
+document.addEventListener('change',e=>{const t=e.target,v=t.value.trim();
+  if(t.dataset.pp){const p=db.pipe.find(x=>x.id===t.dataset.pp);if(p){p.plan=v;save();$('json').value=JSON.stringify(db,null,2)}}
+  if(t.dataset.up){const k=t.dataset.up;if(k.startsWith('i:')){const i=find(k.slice(2));if(i)i.plan=v}else{const key=k.slice(2);if(v)db.plans[key]=v;else delete db.plans[key]}save();$('json').value=JSON.stringify(db,null,2)}});
+document.addEventListener('click',e=>{const t=e.target;
+  if(t.dataset.rmp){undoBuf=snap();const p=db.pipe.find(x=>x.id===t.dataset.rmp);db.pipe=db.pipe.filter(x=>x.id!==t.dataset.rmp);save();render();toast('Removed '+(p?p.title:''))}
+  if(t.dataset.sch){const p=db.pipe.find(x=>x.id===t.dataset.sch);if(!p)return;undoBuf=snap();
+    const d=p.exp&&p.exp>iso(today)?pd(p.exp):today,w=iso(mon(d)),dw=(d.getDay()+6)%7;
+    db.items.push({id:uid(),week:w,day:dw<5?dw:4,title:p.title,who:p.who,upd:p.exp||'',notes:'',plan:p.plan,hi:false,done:false});
+    db.pipe=db.pipe.filter(x=>x.id!==p.id);save();render();toast('Scheduled for week of '+md(pd(w)))}});
+$('lf').onchange=()=>render();
+const dueDate=i=>i.day<5?add(pd(i.week),+i.day):null;
+function renderList(){
+  const f=$('lf').value;
+  let L=f==='week'?db.items.filter(i=>i.week===wk):f==='open'?db.items.filter(i=>!i.done&&i.week<=(wk>THIS?wk:THIS)):db.items.slice();
+  L.sort((a,b)=>a.week.localeCompare(b.week)||a.day-b.day||sortI(a,b));
+  let h='',cw='';
+  L.forEach(i=>{if(f!=='week'&&i.week!==cw){cw=i.week;h+=`<tr class="wkh"><td colspan="8">Week of ${esc(md(pd(cw)))}${cw===THIS?' (this week)':''}</td></tr>`}
+    const late=i.upd&&!i.done&&i.upd<iso(today),dd=dueDate(i);
+    h+=`<tr class="${i.done?'done':''}${i.hi?' hi':''}"><td><input type="checkbox" data-c="${esc(i.id)}" ${i.done?'checked':''} aria-label="Done: ${esc(i.title)}"></td>
+     <td><span class="t" data-e="${esc(i.id)}" tabindex="0" role="button">${esc(i.title)}</span></td>
+     <td class="nw">${esc(NAMES[i.day])}${dd?', '+esc(md(dd)):''}</td><td>${esc(i.who)}</td>
+     <td class="nw" style="${late?'color:var(--red)':''}">${i.upd?esc(md(pd(i.upd)))+(late?' (late)':''):''}</td><td>${esc(freqLbl(i))}</td><td>${esc(i.notes)}</td><td>${esc(i.plan)}</td></tr>`});
+  $('lRows').innerHTML=h||`<tr><td colspan="8" class="empty">${f==='open'?'Nothing open.':'No tasks.'}</td></tr>`;
+}
+
+function addTask(){const t=$('aT').value.trim();if(!t){$('aT').focus();return}
+  const it={id:uid(),week:wk,day:+$('aD').value,title:t,who:$('aS').value.trim(),upd:$('aU').value,notes:$('aN').value.trim(),hi:$('aH').checked,done:false};
+  if($('aR').value){const r={id:uid(),freq:$('aR').value,from:wk,anchor:anchorOf(wk,it.day),day:it.day,title:t,who:it.who,notes:it.notes,hi:it.hi};db.reps.push(r);it.rep=r.id}
+  db.items.push(it);save();['aT','aS','aU','aN'].forEach(id=>$(id).value='');$('aR').value='';$('aH').checked=false;render();$('aT').focus()}
+$('addGo').onclick=addTask;
+for(const id of['aT','aS','aU','aN'])$(id).addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addTask()}});
+
+let undoBuf=null,tm;
+const snap=()=>JSON.parse(JSON.stringify(db));
+function toast(t){$('toastT').textContent=t;$('toast').style.display='flex';clearTimeout(tm);tm=setTimeout(()=>{$('toast').style.display='none';undoBuf=null},6000)}
+$('undo').onclick=()=>{if(undoBuf){db=undoBuf;undoBuf=null;save();render()}$('toast').style.display='none'};
+
+const find=id=>db.items.find(i=>i.id===id);
+document.addEventListener('change',e=>{const id=e.target.dataset&&e.target.dataset.c;if(!id)return;const i=find(id);if(i){i.done=e.target.checked;i.doneOn=i.done?iso(today):'';save();render()}});
+let eid=null;const dlg=$('dlg'),ef=$('ef');
+function openE(i){eid=i.id;ef.elements.title.value=i.title;ef.elements.day.value=i.day;ef.elements.upd.value=i.upd||'';ef.elements.who.value=i.who||'';ef.elements.notes.value=i.notes||'';ef.elements.plan.value=i.plan||'';ef.elements.hi.checked=!!i.hi;{const r=repOf(i);ef.elements.rep.value=r?(r.freq||'weekly'):''}
+  try{dlg.showModal()}catch(x){dlg.setAttribute('open','')}}
+document.addEventListener('click',e=>{const t=e.target;
+  if(t.dataset.e)openE(find(t.dataset.e));
+  if(t.dataset.mv){const i=find(t.dataset.mv);if(i){i.week=THIS;save();render()}}
+  if(t.dataset.sr){undoBuf=snap();db.reps=db.reps.filter(r=>r.id!==t.dataset.sr);save();render();toast('Stopped repeating')}});
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.dataset&&e.target.dataset.e){e.preventDefault();openE(find(e.target.dataset.e))}});
+function saveEdit(){const i=find(eid);if(!i)return;
+  Object.assign(i,{title:ef.elements.title.value.trim()||i.title,day:+ef.elements.day.value,upd:ef.elements.upd.value,who:ef.elements.who.value.trim(),notes:ef.elements.notes.value.trim(),plan:ef.elements.plan.value.trim(),hi:ef.elements.hi.checked});
+  const r=repOf(i),f=ef.elements.rep.value;
+  if(f){const base={freq:f,title:i.title,day:i.day,who:i.who,notes:i.notes,hi:i.hi};
+    if(r){const moved=(r.freq||'weekly')!==f||+r.day!==i.day;Object.assign(r,base);if(moved){r.anchor=anchorOf(i.week,i.day);r.from=i.week}}
+    else{const n={id:uid(),from:i.week,anchor:anchorOf(i.week,i.day),...base};db.reps.push(n);i.rep=n.id}}
+  else if(r)db.reps=db.reps.filter(x=>x.id!==r.id);
+  save();dlg.close();render()}
+$('eSave').onclick=saveEdit;
+ef.addEventListener('submit',e=>{e.preventDefault();saveEdit()});
+ef.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();saveEdit()}});
+$('eX').onclick=()=>dlg.close();
+$('eDel').onclick=()=>{const i=find(eid);if(!i)return;undoBuf=snap();db.items=db.items.filter(x=>x.id!==eid);
+  const r=db.reps.find(r=>r.id===i.rep);if(r)(r.skip=r.skip||[]).push(i.week);
+  save();dlg.close();render();toast('Deleted '+i.title)};
+
+$('prev').onclick=()=>{wk=iso(add(pd(wk),-7));render()};
+$('next').onclick=()=>{wk=iso(add(pd(wk),7));render()};
+$('now').onclick=()=>{wk=THIS;render()};
+
+const msg=t=>$('msg').textContent=t;
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('json').value);msg('Copied.')}catch(e){$('json').select();msg('Copy was blocked. The text is selected; press Ctrl+C.')}};
+$('load').onclick=()=>{try{const d=JSON.parse($('json').value);if(!d||!Array.isArray(d.items))throw 0;undoBuf=snap();db={items:d.items,reps:Array.isArray(d.reps)?d.reps:[],pipe:Array.isArray(d.pipe)?d.pipe:[],plans:d.plans&&typeof d.plans==='object'?d.plans:{}};save();render();msg('Loaded.');toast('Data loaded')}catch(e){msg('That text is not valid to-do JSON.')}};
+
+render();setView(view);
+/* data.json file link (Chrome / Edge, page opened from its own file or site) */
+const inFrame=(()=>{try{return window.self!==window.top}catch(e){return true}})();
+const fsOK='showOpenFilePicker' in window&&!inFrame;
+const clk=()=>new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
+function fstat(t,cls){$('fTxt').textContent=t;$('fileBar').className='filebar '+(cls||'')}
+function idb(){return new Promise((ok,no)=>{const r=indexedDB.open('stelic-todo-fs',1);r.onupgradeneeded=()=>r.result.createObjectStore('h');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}
+async function hGet(){try{const d=await idb();return await new Promise(ok=>{const q=d.transaction('h').objectStore('h').get('data');q.onsuccess=()=>ok(q.result||null);q.onerror=()=>ok(null)})}catch(e){return null}}
+async function hSet(h){try{const d=await idb();d.transaction('h','readwrite').objectStore('h').put(h,'data')}catch(e){}}
+const valid=d=>d&&Array.isArray(d.items);
+const norm=d=>({items:d.items,reps:Array.isArray(d.reps)?d.reps:[],pipe:Array.isArray(d.pipe)?d.pipe:[],plans:d.plans&&typeof d.plans==='object'?d.plans:{}});
+async function writeFile(){if(!fh)return;try{const w=await fh.createWritable();await w.write(JSON.stringify(db,null,2));await w.close();fstat('Saved to '+fh.name+' at '+clk(),'on')}catch(e){fstat('Could not save to '+fh.name+'. Press Reconnect data.json.','err');$('fRe').classList.remove('hide')}}
+async function useHandle(h,preferFile){
+  fh=h;let txt='';try{txt=await(await h.getFile()).text()}catch(e){}
+  let d=null;try{d=JSON.parse(txt)}catch(e){}
+  if(valid(d)&&(preferFile||d.items.length||(d.pipe||[]).length)){db=norm(d);try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){};render();fstat('Linked to '+h.name+'. Changes save automatically.','on')}
+  else{await writeFile();fstat('Linked to '+h.name+'. Your current tasks were saved into it.','on')}
+  $('fRe').classList.add('hide');$('fLink').textContent='Link a different file';hSet(h)}
+async function perm(h){const o={mode:'readwrite'};if(await h.queryPermission(o)==='granted')return true;return(await h.requestPermission(o))==='granted'}
+$('fLink').onclick=async()=>{if(!fsOK)return noFS();try{const[h]=await showOpenFilePicker({types:[{description:'JSON data',accept:{'application/json':['.json']}}]});if(await perm(h))await useHandle(h,true)}catch(e){}};
+$('fNew').onclick=async()=>{if(!fsOK)return noFS();try{const h=await showSaveFilePicker({suggestedName:'data.json',types:[{description:'JSON data',accept:{'application/json':['.json']}}]});fh=h;await writeFile();fstat('Created '+h.name+'. Changes save automatically.','on');$('fLink').textContent='Link a different file';hSet(h)}catch(e){}};
+$('fRe').onclick=async()=>{const h=await hGet();if(!h)return $('fLink').click();try{if(await perm(h))await useHandle(h,true)}catch(e){fstat('Could not open the file. Link it again.','err')}};
+$('fDl').onclick=()=>{try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(db,null,2)],{type:'application/json'}));a.download='data.json';document.body.appendChild(a);a.click();a.remove();msg('Downloaded data.json.')}catch(e){noFS()}};
+function noFS(){fstat(inFrame?'Saving in this browser only. To save to data.json, open index.html from the zip in Chrome or Edge.':'This browser cannot write to files. Use Chrome or Edge, or use Download data.json.','')}
+(async()=>{
+  if(!fsOK){$('fLink').classList.add('hide');$('fNew').classList.add('hide');if(inFrame)$('fDl').classList.add('hide');noFS();return}
+  const h=await hGet();if(!h){fstat('Not linked to a file yet. Saving in this browser only.');return}
+  try{if(await h.queryPermission({mode:'readwrite'})==='granted'){await useHandle(h,true);return}}catch(e){}
+  fh=null;$('fRe').classList.remove('hide');fstat('Press Reconnect data.json to keep saving to '+h.name+'.','warn')})();
+}
+</script>
+</body>
+</html>
