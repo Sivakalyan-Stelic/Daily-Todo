@@ -182,6 +182,13 @@ td.nw{white-space:nowrap}
   <div class="btns" style="justify-content:space-between"><button type="button" id="eDel">Delete</button><span class="btns"><button type="button" id="eX">Cancel</button><button class="pri" type="button" id="eSave">Save</button></span></div>
 </form></dialog>
 
+<dialog id="kdlg"><div style="display:grid;gap:12px">
+  <h2 style="margin:0;font-weight:500;color:var(--head);font-size:20px">Enter the tracker password</h2>
+  <p class="note" style="margin:0">This link saves to GitHub. Enter the password set in Vercel to load and save tasks. It is remembered in this browser.</p>
+  <input type="password" id="kIn" aria-label="Password" autocomplete="current-password">
+  <p class="note" id="kMsg" style="margin:0;color:var(--red)"></p>
+  <div class="btns" style="justify-content:flex-end"><button type="button" id="kGo" class="pri">Unlock</button></div>
+</div></dialog>
 <div class="toast" id="toast"><span id="toastT"></span><button id="undo">Undo</button></div>
 
 <script>
@@ -191,8 +198,10 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let db={items:[],reps:[],pipe:[],plans:{}};
 try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&Array.isArray(d.items))db={items:d.items,reps:d.reps||[],pipe:d.pipe||[],plans:d.plans||{}}}catch(e){}
-let fh=null,wTimer=null;
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){};if(fh){clearTimeout(wTimer);wTimer=setTimeout(writeFile,300)}};
+let fh=null,wTimer=null,remote=false,rSha=null,rTimer=null,rBusy=false,rAgain=false;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){};
+  if(remote){clearTimeout(rTimer);rTimer=setTimeout(pushRemote,1200);if(typeof fstat==='function')fstat('Saving to GitHub...','warn')}
+  else if(fh){clearTimeout(wTimer);wTimer=setTimeout(writeFile,300)}};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 
 const DAY=864e5,today=(()=>{const d=new Date();d.setHours(0,0,0,0);return d})();
@@ -373,14 +382,47 @@ async function useHandle(h,preferFile){
 async function perm(h){const o={mode:'readwrite'};if(await h.queryPermission(o)==='granted')return true;return(await h.requestPermission(o))==='granted'}
 $('fLink').onclick=async()=>{if(!fsOK)return noFS();try{const[h]=await showOpenFilePicker({types:[{description:'JSON data',accept:{'application/json':['.json']}}]});if(await perm(h))await useHandle(h,true)}catch(e){}};
 $('fNew').onclick=async()=>{if(!fsOK)return noFS();try{const h=await showSaveFilePicker({suggestedName:'data.json',types:[{description:'JSON data',accept:{'application/json':['.json']}}]});fh=h;await writeFile();fstat('Created '+h.name+'. Changes save automatically.','on');$('fLink').textContent='Link a different file';hSet(h)}catch(e){}};
-$('fRe').onclick=async()=>{const h=await hGet();if(!h)return $('fLink').click();try{if(await perm(h))await useHandle(h,true)}catch(e){fstat('Could not open the file. Link it again.','err')}};
+$('fRe').onclick=async()=>{if(remote)return pushRemote();const h=await hGet();if(!h)return $('fLink').click();try{if(await perm(h))await useHandle(h,true)}catch(e){fstat('Could not open the file. Link it again.','err')}};
 $('fDl').onclick=()=>{try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(db,null,2)],{type:'application/json'}));a.download='data.json';document.body.appendChild(a);a.click();a.remove();msg('Downloaded data.json.')}catch(e){noFS()}};
 function noFS(){fstat(inFrame?'Saving in this browser only. To save to data.json, open index.html from the zip in Chrome or Edge.':'This browser cannot write to files. Use Chrome or Edge, or use Download data.json.','')}
-(async()=>{
+/* GitHub mode: when the page is served with its /api/data function (Vercel) */
+const KK='stelic-todo-key';let akey='';try{akey=localStorage.getItem(KK)||''}catch(e){}
+const hdr=()=>({'Content-Type':'application/json',...(akey?{'x-app-key':akey}:{})});
+async function pushRemote(){
+  if(rBusy){rAgain=true;return}rBusy=true;rTimer=null;
+  try{const r=await fetch('api/data',{method:'PUT',headers:hdr(),body:JSON.stringify({data:db,sha:rSha})});
+    const j=await r.json().catch(()=>({}));
+    if(r.status===401){askKey();throw new Error('Password needed')}
+    if(!r.ok)throw new Error(j.error||('HTTP '+r.status));
+    rSha=j.sha||rSha;fstat('Saved to GitHub at '+clk(),'on');$('fRe').classList.add('hide')}
+  catch(e){fstat('Not saved to GitHub: '+e.message+'. Kept in this browser.','err');$('fRe').textContent='Retry save';$('fRe').classList.remove('hide')}
+  finally{rBusy=false;if(rAgain){rAgain=false;pushRemote()}}}
+async function pullRemote(){
+  const r=await fetch('api/data',{headers:hdr(),cache:'no-store'});
+  if(r.status===401){askKey();return 'auth'}
+  const ct=r.headers.get('content-type')||'';
+  if(!r.ok||!ct.includes('json')){if(r.status===500){const j=await r.json().catch(()=>({}));fstat(j.error||'Server error','err');return 'err'}return 'none'}
+  const j=await r.json();remote=true;rSha=j.sha||null;
+  ['fLink','fNew'].forEach(id=>$(id).classList.add('hide'));
+  const d=j.data;
+  if(valid(d)&&(d.items.length||(d.pipe||[]).length||(d.reps||[]).length)){db=norm(d);try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){};render();fstat('Loaded from GitHub at '+clk()+'. Changes save automatically.','on')}
+  else if(db.items.length||db.pipe.length||db.reps.length){fstat('GitHub file is empty. Uploading the tasks from this browser...','warn');await pushRemote()}
+  else fstat('Connected to GitHub. Changes save automatically.','on');
+  return 'ok'}
+function askKey(){$('kMsg').textContent=akey?'That password did not work.':'';try{$('kdlg').showModal()}catch(e){$('kdlg').setAttribute('open','')}$('kIn').focus()}
+async function unlock(){akey=$('kIn').value;try{localStorage.setItem(KK,akey)}catch(e){};$('kdlg').close();if(remote)pushRemote();else await initStore()}
+$('kGo').onclick=unlock;$('kIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();unlock()}});
+addEventListener('pagehide',()=>{if(remote&&rTimer){clearTimeout(rTimer);try{fetch('api/data',{method:'PUT',keepalive:true,headers:hdr(),body:JSON.stringify({data:db,sha:rSha})})}catch(e){}}});
+const httpPage=/^https?:$/.test(location.protocol)&&!inFrame;
+async function initStore(){
+  if(httpPage){try{const st=await pullRemote();if(st==='ok'||st==='auth'||st==='err')return}catch(e){}}
+  await initFile()}
+async function initFile(){
   if(!fsOK){$('fLink').classList.add('hide');$('fNew').classList.add('hide');if(inFrame)$('fDl').classList.add('hide');noFS();return}
   const h=await hGet();if(!h){fstat('Not linked to a file yet. Saving in this browser only.');return}
   try{if(await h.queryPermission({mode:'readwrite'})==='granted'){await useHandle(h,true);return}}catch(e){}
-  fh=null;$('fRe').classList.remove('hide');fstat('Press Reconnect data.json to keep saving to '+h.name+'.','warn')})();
+  fh=null;$('fRe').classList.remove('hide');fstat('Press Reconnect data.json to keep saving to '+h.name+'.','warn')}
+initStore();
 }
 </script>
 </body>
